@@ -1,6 +1,6 @@
-resource "yandex_container_registry" "coi-traefik" {
+resource "yandex_container_registry" "n8n" {
   folder_id = var.folder_id
-  name = "coi-traefik"
+  name = "n8n"
 }
 
 data "external" "git_hash" {
@@ -14,9 +14,9 @@ data "external" "git_hash" {
 }
 
 locals {
-  sidecar_image = "cr.yandex/${yandex_container_registry.coi-traefik.id}/yc-traefik-http-provider:${data.external.git_hash.result.sha}"
-  traefik_image = "cr.yandex/${yandex_container_registry.coi-traefik.id}/traefik:v3.3"
-  httpbin_image = "cr.yandex/${yandex_container_registry.coi-traefik.id}/go-httpbin:v2.9.0"
+  sidecar_image = "cr.yandex/${yandex_container_registry.n8n.id}/yc-traefik-http-provider:${data.external.git_hash.result.sha}"
+  traefik_image = "cr.yandex/${yandex_container_registry.n8n.id}/traefik:v3.3"
+  n8n_image = "cr.yandex/${yandex_container_registry.n8n.id}/n8n:latest"
 }
 
 resource "null_resource" "build" {
@@ -35,8 +35,8 @@ resource "null_resource" "traefik" {
     }
 }
 
-resource "null_resource" "httpbin" {
+resource "null_resource" "n8n" {
     provisioner "local-exec" {
-        command = "docker pull --platform linux/amd64 mccutchen/go-httpbin:v2.9.0 && docker tag mccutchen/go-httpbin:v2.9.0 ${local.httpbin_image} && docker push ${local.httpbin_image}"
+        command = "docker pull --platform linux/amd64 docker.n8n.io/n8nio/n8n && docker tag docker.n8n.io/n8nio/n8n ${local.n8n_image} && docker push ${local.n8n_image}"
     }
 }

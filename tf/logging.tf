@@ -1,4 +1,4 @@
 resource "yandex_logging_group" "coi" {
-  name      = "coi-logging-group"
+  name      = "n8n-logging-group"
   folder_id = var.folder_id
 }

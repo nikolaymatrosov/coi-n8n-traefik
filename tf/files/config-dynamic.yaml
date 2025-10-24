@@ -1,14 +1,28 @@
 http:
+  middlewares:
+    n8n:
+      headers:
+        SSLRedirect: true
+        STSSeconds: 315360000
+        browserXSSFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        SSLHost: ${SUBDOMAIN}.${DOMAIN_NAME}
+        STSIncludeSubdomains: true
+        STSPreload: true
+
   routers:
-    httpbin:
-      rule: PathPrefix(`/`)
-      service: httpbin
+    n8n:
+      rule: Host(`${SUBDOMAIN}.${DOMAIN_NAME}`)
+      service: n8n
       entryPoints:
-        - web
-      tls: {}
+        - websecure
+      middlewares:
+        - n8n
+      tls: true
 
   services:
-    httpbin:
+    n8n:
       loadBalancer:
         servers:
-        - url: http://httpbin:8000
+        - url: http://n8n:5678

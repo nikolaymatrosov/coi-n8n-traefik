@@ -30,12 +30,28 @@ services:
     networks:
       - backend
 
-  httpbin:
-    image: ${HTTPBIN_IMAGE}
+  n8n:
+    image: ${N8N_IMAGE}
+    container_name: n8n
+    restart: always
+    ports:
+      - "127.0.0.1:5678:5678"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.n8n.middlewares=n8n@docker
     environment:
-        - APP_NAME=httpbin
-        - MAX_BODY_SIZE=15728640 # 15 MiB
-    command: [ "/bin/go-httpbin", "-port", "8000" ]
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
+      - N8N_HOST=${SUBDOMAIN}.${DOMAIN_NAME}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - N8N_RUNNERS_ENABLED=true
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
+      - TZ=${GENERIC_TIMEZONE}
+    volumes:
+      - /home/yc-user/n8n-data/.n8n:/home/node/.n8n
+      - /home/yc-user/n8n-data/files:/files
     networks:
       - backend
 
@@ -59,3 +75,8 @@ services:
 networks:
   backend:
     driver: bridge
+
+x-yc-disks:
+  - device_name: n8n-data
+    fs_type: ext4
+    host_path: /home/yc-user/n8n-data
